@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  documents Document[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Document {
+  id          String             @id @default(cuid())
+  title       String
+  slug        String             @unique
+  contentJson Json               // Tiptap JSON content
+  // Optional denormalized list of field definitions; primary source is in contentJson
+  fieldDefs   FieldDefinition[]
+  submissions FilledSubmission[]
+  authorId    String?
+  author      User?              @relation(fields: [authorId], references: [id])
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model FieldDefinition {
+  id        String   @id @default(cuid())
+  docId     String
+  name      String   // machine name/slug
+  label     String
+  type      String   // text, email, number, phone, date, textarea, select, checkbox, radio
+  config    Json     // placeholder, required, options, validation rules, etc.
+  position  Json?    // optional position metadata if needed outside content
+  document  Document @relation(fields: [docId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([docId, name])
+}
+
+model FilledSubmission {
+  id        String   @id @default(cuid())
+  docId     String
+  data      Json     // key/value pairs of field name -> value
+  createdAt DateTime @default(now())
+  document  Document @relation(fields: [docId], references: [id])
+}

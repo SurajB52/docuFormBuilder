@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Docuform Builder — Next.js interactive editor with inline form fields
 
-## Getting Started
+Overview
+Docuform Builder is a Next.js + TypeScript app that provides a Word-like rich text editor with inline form fields (text, select, etc.) using Tiptap. Users can create documents, insert inline field tokens, edit field properties, preview with real inputs, and persist to a PostgreSQL database via Prisma.
 
-First, run the development server:
+Tech stack
+- Next.js (App Router) + TypeScript
+- React + Tailwind CSS
+- Tiptap editor with custom inline node `formField`
+- Prisma + PostgreSQL (or Supabase)
+- Jest + React Testing Library
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Getting Started
+1. Copy `.env.example` to `.env` and set `DATABASE_URL`.
+2. Install dependencies: `npm i`.
+3. Create database and run migrations: `npx prisma migrate dev --name init`.
+4. Generate Prisma client: `npx prisma generate`.
+5. Seed sample data: `npm run seed`.
+6. Start dev server: `npm run dev`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Scripts
+- `dev`: Start Next.js dev server
+- `build`: Build the app
+- `start`: Start production server
+- `lint`: Run ESLint
+- `test`: Run Jest tests
+- `db:migrate`: Run Prisma migrations
+- `db:generate`: Generate Prisma client
+- `seed`: Seed database with sample documents
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Database
+Prisma schema is in `prisma/schema.prisma`. Supports users, documents, field definitions, and filled submissions.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+API
+See routes under `app/api`. Includes CRUD for documents, export, and submission endpoints.
 
-## Learn More
+DevOps
+- Dockerfile and docker-compose for local Postgres and app
+- Deploy notes for Vercel and Docker on VPS
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+License
+MIT

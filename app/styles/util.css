@@ -1,0 +1,9 @@
+@utility btn {
+  @apply inline-flex items-center gap-1 rounded border px-2 py-1 text-sm hover:bg-gray-50;
+}
+
+@utility input {
+  @apply w-full rounded border px-2 py-1 text-sm;
+}
+
+
