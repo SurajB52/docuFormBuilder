@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
@@ -8,12 +8,16 @@ import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import TextAlign from '@tiptap/extension-text-align';
-import Table from '@tiptap/extension-table';
+import { Table } from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
 import TableHeader from '@tiptap/extension-table-header';
 import TableCell from '@tiptap/extension-table-cell';
 import { FormFieldNode } from './CustomNodes/FormField';
 import { registerInsertFieldCommand } from './commands';
+
+export type EditorCanvasHandle = {
+  updateSelectedFormField: (attrs: Record<string, unknown>) => void;
+};
 
 type Props = {
   value?: any;
@@ -21,7 +25,10 @@ type Props = {
   onFieldSelect?: (attrs: any) => void;
 };
 
-export default function EditorCanvas({ value, onChange, onFieldSelect }: Props) {
+const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function EditorCanvas(
+  { value, onChange, onFieldSelect }: Props,
+  ref
+) {
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -62,6 +69,13 @@ export default function EditorCanvas({ value, onChange, onFieldSelect }: Props) 
     return cleanup;
   }, [editor]);
 
+  useImperativeHandle(ref, () => ({
+    updateSelectedFormField: (attrs: Record<string, unknown>) => {
+      if (!editor) return;
+      editor.chain().focus().updateAttributes('formField', attrs).run();
+    },
+  }));
+
   return (
     <div className="space-y-2">
       <Toolbar editor={editor} />
@@ -70,7 +84,9 @@ export default function EditorCanvas({ value, onChange, onFieldSelect }: Props) 
       </div>
     </div>
   );
-}
+});
+
+export default EditorCanvas;
 
 function Toolbar({ editor }: { editor: any }) {
   if (!editor) return null;

@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import EditorCanvas from '@/app/components/Editor/EditorCanvas';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import EditorCanvas, { EditorCanvasHandle } from '@/app/components/Editor/EditorCanvas';
 import FieldPalette from '@/app/components/FieldPalette';
 import FieldPropertiesPanel from '@/app/components/FieldPropertiesPanel';
 import PreviewPane from '@/app/components/PreviewPane';
@@ -17,6 +17,7 @@ export default function EditorView({ initialDoc }: { initialDoc: Doc }) {
   const [selectedField, setSelectedField] = useState<any | null>(null);
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState(false);
+  const editorRef = useRef<EditorCanvasHandle | null>(null);
 
   async function save() {
     setSaving(true);
@@ -45,13 +46,13 @@ export default function EditorView({ initialDoc }: { initialDoc: Doc }) {
           <button className="btn" onClick={() => setPreview((p) => !p)}>{preview ? 'Edit' : 'Preview'}</button>
         </div>
         {!preview ? (
-          <EditorCanvas value={value} onChange={setValue} onFieldSelect={setSelectedField} />
+          <EditorCanvas ref={editorRef} value={value} onChange={setValue} onFieldSelect={setSelectedField} />
         ) : (
-          <PreviewPane value={value} />
+          <PreviewPane value={value} docId={initialDoc.id} />
         )}
       </section>
       <aside className="border-l p-4">
-        <FieldPropertiesPanel selectedField={selectedField} onChange={setSelectedField} />
+        <FieldPropertiesPanel selectedField={selectedField} onChange={(attrs) => editorRef.current?.updateSelectedFormField(attrs)} />
       </aside>
     </div>
   );
